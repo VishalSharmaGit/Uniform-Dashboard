@@ -1,21 +1,53 @@
+
 name: Deploy to GitHub Pages
+
 on:
-  push: { branches: [main], paths: ['web/**', '.github/workflows/deploy.yml'] }
+  push:
+    branches:
+      - main
+    paths:
+      - 'web/**'
+      - '.github/workflows/deploy.yml'
+
   workflow_dispatch:
-permissions: { contents: read, pages: write, id-token: write }
-concurrency: { group: pages, cancel-in-progress: true }
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Inject public Supabase settings
         run: |
           sed -i "s|https://YOUR-PROJECT-REF.supabase.co|${{ vars.SUPABASE_URL }}|; s|YOUR-ANON-PUBLIC-KEY|${{ vars.SUPABASE_ANON_KEY }}|" web/config.js
           echo "window.UF_BUILD='${GITHUB_SHA::8}';" >> web/config.js
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: web }
-      - id: d
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+      - name: Wait for artifact availability
+        run: sleep 60
+
+      - name: Deploy to GitHub Pages
+        id: d
         uses: actions/deploy-pages@v4

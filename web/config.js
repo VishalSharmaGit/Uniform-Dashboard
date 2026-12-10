@@ -1,8 +1,8 @@
 /* Public settings. The anon key is safe in the browser (Row Level Security protects the data).
    NEVER put the service_role key, WhatsApp token or any secret here. */
 window.UF_CONFIG = {
-  SUPABASE_URL: 'https://YOUR-PROJECT-REF.supabase.co',
-  SUPABASE_ANON_KEY: 'YOUR-ANON-PUBLIC-KEY',
+  SUPABASE_URL: 'https://kzebsujmuqnhcfhutktk.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_mQRNxm64AK6Tr5ALMlCoiw_3NsNk4wN',
   TIMEZONE: 'Asia/Kolkata',
 
   // Optional features - set to false to hide / disable.

@@ -33,5 +33,4 @@ window.UF_CONFIG = {
   }
 };
 
-FEATURES: { email: false, whatsapp: true, whatsappCloud: false, imageProxy: true },
-GOOGLE_DRIVE_IMAGES: false,
+

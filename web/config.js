@@ -32,3 +32,6 @@ window.UF_CONFIG = {
     MAX_PDF_IMAGES: 600
   }
 };
+
+FEATURES: { email: false, whatsapp: true, whatsappCloud: false, imageProxy: true },
+GOOGLE_DRIVE_IMAGES: false,

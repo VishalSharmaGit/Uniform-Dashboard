@@ -57,3 +57,21 @@ Set any to `false` and the buttons disappear. Nothing else depends on them.
 - The dispatch PDF is generated in the browser (jsPDF) and stored in the private `dispatch-pdfs` bucket (links are signed for 1 hour) instead of Drive.
 - Report filtering and the Dashboard maths run in the browser on the synced rows (same code as before). Fine for tens of thousands of rows.
 - The sync script is a standalone project, so it can't be seen from the site, but keep the repo private if the sheet IDs in it are sensitive.
+
+## Order to be Issued / Pending tab
+- Source: sheet `Order to be Issued/ Pending` (same spreadsheet as FMS). Synced as key `pending`; the tab shows only the 16 requested columns, with search, client / category / status / delivery-date filters, sorting and paging.
+- The *Prefilled Link* cell is synced as the real URL (from the hyperlink in the cell) and shown as an **Open form** link.
+- If the sheet is renamed, change `sheet:` for the `pending` entry in `sheet-sync/Sync.gs`.
+
+## Theme
+`web/css/theme-glass.css` is loaded after `style.css` and only changes colours, radii, shadows and backgrounds. Delete its `<link>` in `index.html` to go back to the old look.
+
+## v3 additions
+- **Left sidebar menu** with all tabs; content is sized to the screen (no sideways scrolling on the page).
+- **All Orders** (`Form responses 1`) and **Update FMS** (`DB_Format`) tabs: read-only, newest first, searchable filters, paging, sortable columns.
+- **Uniform IMS** tab: stock register moved from Apps Script into Supabase (`supabase/migrations/002_ims.sql`).
+  1. Run `002_ims.sql` in the SQL editor.
+  2. Paste the new `sheet-sync/Sync.gs` into the sync project, run `migrateIms()` once (copies old Sheet1 rows, safe to re-run), then run `syncAll`.
+  3. In the Uniform IMS tab click **Import lists** and follow the on-screen steps to bring over the old dropdown lists.
+- Client Report: **Select all** in every checkbox filter, and **Download Excel** next to Download PDF.
+- Dashboard and Order-to-be-Issued filters are searchable; the Pending tab filters include **(Blank)**.

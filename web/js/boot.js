@@ -47,7 +47,7 @@
     }
     UF.user = (session.user.email || '').toLowerCase();
     try {
-      var files = ['core', 'report-engine', 'dispatch-engine', 'dashboard-engine', 'api', 'report', 'dispatch', 'dashboard-ui'];
+      var files = ['core', 'report-engine', 'dispatch-engine', 'dashboard-engine', 'pending-engine', 'api', 'report', 'dispatch', 'dashboard-ui', 'pending-ui'];
       for (var i = 0; i < files.length; i++) await loadScript('js/' + files[i] + '.js');
     } catch (e) { gate(String(e.message || e), false); return; }
     $('authGate').hidden = true;

@@ -170,6 +170,7 @@
     apiDispatchData: function (f) { return UF.dispatch.getData(f || {}); },
     apiDispatchRefresh: function () { UF.invalidate('packing'); return UF.dispatch.getData({}); },
     apiCreateDispatch: apiCreateDispatch, apiDispatchHistory: apiDispatchHistory,
+    apiPendingData: async function () { return UF.pending.getData(await UF.loadSheet('pending')); },
     apiDashboardData: async function (f) { return UF.dashboard.getData(f || {}, await UF.loadSheet('flow')); }
   };
 
@@ -200,6 +201,7 @@
     if (key === 'report') { var st = document.getElementById('statTotal'); if (st && row.row_count != null) st.textContent = row.row_count; }
     var click = function (id) { var b = document.getElementById(id); if (b) b.click(); };
     if (key === 'flow' && visible('dashboardTab')) click('dashRefreshBtn');
+    if (key === 'pending' && visible('pendingTab')) click('pendRefreshBtn');
     if (key === 'packing' && visible('dispatchCreateModal') && !visible('dispatchOutput')) click('dispatchRefresh');
   }
   async function poll() {

@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme-glass.css">
 
   <!-- Keep hidden sections hidden even if another CSS rule sets display. -->
   <style>
@@ -64,6 +65,9 @@
     </button>
     <button type="button" class="main-tab" data-tab="dashboardTab" aria-selected="false">
       Dashboard
+    </button>
+    <button type="button" class="main-tab" data-tab="pendingTab" aria-selected="false">
+      Order to be Issued / Pending
     </button>
   </nav>
 
@@ -521,6 +525,44 @@
     </table>
   </div>
 </section>
+
+  <!-- ORDER TO BE ISSUED / PENDING TAB -->
+  <section id="pendingTab" class="card glass" hidden>
+    <div class="card-head">
+      <div>
+        <h2>Order to be Issued / Pending</h2>
+        <p class="muted" id="pendMeta">Loading orders...</p>
+      </div>
+      <div class="row">
+        <button type="button" class="btn ghost sm" id="pendResetBtn">Reset</button>
+        <button type="button" class="btn primary sm" id="pendRefreshBtn">Refresh</button>
+      </div>
+    </div>
+    <div id="pendWarn" class="notice" hidden></div>
+    <div class="dash-filters">
+      <label>Search<input type="search" id="pendSearch" placeholder="Order, client, style, person..."></label>
+      <label>Client Name<select id="pendClient"><option value="">All Clients</option></select></label>
+      <label>Category<select id="pendCategory"><option value="">All Categories</option></select></label>
+      <label>Status Required<select id="pendStatus"><option value="">All</option></select></label>
+      <label>Delivery from<input type="date" id="pendFrom"></label>
+      <label>Delivery to<input type="date" id="pendTo"></label>
+      <label>Rows per page<select id="pendPageSize"><option>25</option><option selected>50</option><option>100</option><option>200</option></select></label>
+    </div>
+    <div class="stats" style="margin-bottom:18px;flex-wrap:wrap">
+      <div class="stat"><span>Unique Orders</span><b id="pendOrders">0</b></div>
+      <div class="stat"><span>Rows</span><b id="pendRows">0</b></div>
+      <div class="stat"><span>Total Quantity</span><b id="pendQty">0</b></div>
+      <div class="stat"><span>Remaining Quantity</span><b id="pendRem">0</b></div>
+    </div>
+    <div class="table-wrap" style="max-height:560px">
+      <table id="pendTable"><thead></thead><tbody><tr><td class="empty">Loading orders...</td></tr></tbody></table>
+    </div>
+    <div class="pager">
+      <button type="button" class="btn ghost sm" id="pendPrev">Previous</button>
+      <span id="pendPageInfo" class="muted"></span>
+      <button type="button" class="btn ghost sm" id="pendNext">Next</button>
+    </div>
+  </section>
 </main>
 
 <div id="dispatchConfirm" class="dispatch-confirm" hidden role="dialog" aria-modal="true" aria-labelledby="dispatchConfirmTitle">
@@ -557,7 +599,7 @@
   'use strict';
 
   function switchMainTab(tabId) {
-    var panels = ['clientReport', 'dispatchReport', 'dashboardTab'];
+    var panels = ['clientReport', 'dispatchReport', 'dashboardTab', 'pendingTab'];
     var tabs = document.querySelectorAll('.main-tabs [data-tab]');
 
     panels.forEach(function (id) {

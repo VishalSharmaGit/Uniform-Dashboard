@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uniform Flow System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme-glass.css">
+
+  <!-- Keep hidden sections hidden even if another CSS rule sets display. -->
+  <style>
+    [hidden] {
+      display: none !important;
+    }
+
+    .main-tabs {
+      display: flex;
+      gap: 10px;
+      margin: 0 0 18px;
+      flex-wrap: wrap;
+    }
+
+    .main-tab {
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+<div id="authGate"><div class="box"><h2>Uniform Flow System</h2><p id="authMsg">Loading…</p>
+  <button type="button" class="btn primary lg" id="authBtn" hidden>Sign in with Google</button></div></div>
+<div class="bg-shapes" aria-hidden="true"><i></i><i></i><i></i></div>
+
+
+
+<div class="shell">
+<aside class="sidenav glass" id="sidenav" aria-label="Main menu">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Uniform Flow System</h1>
+      <p class="muted" id="who">Signing in…</p>
+    </div>
+  </div>
+  <nav class="main-tabs" aria-label="Report sections">
+    <button type="button" class="main-tab active" data-tab="clientReport" aria-selected="true">
+      Client Report
+    </button>
+    <button type="button" class="main-tab" data-tab="dispatchReport" aria-selected="false">
+      Dispatched List
+    </button>
+    <button type="button" class="main-tab" data-tab="dashboardTab" aria-selected="false">
+      Dashboard
+    </button>
+    <button type="button" class="main-tab" data-tab="pendingTab" aria-selected="false">
+      Order to be Issued / Pending
+    </button>
+    <button type="button" class="main-tab" data-tab="allOrdersTab" aria-selected="false">All Orders</button>
+    <button type="button" class="main-tab" data-tab="fmsDbTab" aria-selected="false">Update FMS</button>
+    <button type="button" class="main-tab" data-tab="imsTab" aria-selected="false">Uniform IMS</button>
+  </nav>
+</aside>
+<div class="content">
+<header class="topbar glass"><button type="button" class="btn ghost sm navtoggle" id="navToggle" aria-label="Open menu">&#9776; Menu</button>
+  <div class="stats">
+    <div class="stat"><span>Total orders</span><b id="statTotal">–</b></div>
+    <div class="stat"><span>Matching</span><b id="statMatch">–</b></div>
+    <div class="stat"><span>Report date</span><b id="statDate">–</b></div>
+    <span id="syncBadge"></span>
+    <button class="btn ghost sm" id="btnRefresh" title="Reload columns and values from the sheet">Refresh data</button>
+  </div>
+</header>
+<main>
+  <!-- Main navigation: each tab controls one separate content container. -->
+  
+
+  <!-- CLIENT REPORT TAB -->
+  <div id="clientReport">
+    <div id="warn" class="notice" hidden></div>
+
+    <section class="card glass" id="secCols">
+      <div class="card-head">
+        <div>
+          <h2>1. Choose columns</h2>
+          <p class="muted">Tick the columns you need, then drag them into the order they should appear.</p>
+        </div>
+        <div class="row">
+          <button class="btn ghost sm" id="colAll">Select all</button>
+          <button class="btn ghost sm" id="colNone">Clear all</button>
+          <button class="btn ghost sm" id="colDefault">Default selection</button>
+        </div>
+      </div>
+      <div class="cols-grid">
+        <div><h3>Available columns</h3><div id="colList" class="checklist"></div></div>
+        <div><h3>Report order <span class="muted" id="selCount"></span></h3><ol id="orderList" class="orderlist"></ol></div>
+      </div>
+    </section>
+
+    <section class="card glass" id="secFilters">
+      <div class="card-head">
+        <div>
+          <h2>2. Filter orders</h2>
+          <p class="muted">
+            Filters combine: an order must match every filter you set. Each list only shows values that exist for your other filters.
+            <span id="facetBusy" hidden>Updating options…</span>
+          </p>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="btnApply">Apply filters</button>
+          <button class="btn ghost" id="btnResetFilters">Reset filters</button>
+        </div>
+      </div>
+      <div id="filters" class="filters"></div>
+    </section>
+
+    <section class="card glass" id="secPreview">
+      <div class="card-head">
+        <div>
+          <h2>3. Report preview</h2>
+          <p class="muted" id="previewSub">Click “Generate report” to see the preview.</p>
+        </div>
+        <div class="row">
+          <input type="search" id="search" placeholder="Search in report…" aria-label="Search in report">
+          <select id="pageSize" aria-label="Rows per page">
+            <option>10</option>
+            <option selected>25</option>
+            <option>50</option>
+            <option>100</option>
+          </select>
+        </div>
+      </div>
+      <div id="dirty" class="notice" hidden>
+        Columns or filters changed since the last preview. Click “Generate report” to refresh the preview and PDF.
+      </div>
+      <div id="chips" class="chips"></div>
+      <div class="table-wrap"><table id="grid"><thead></thead><tbody></tbody></table></div>
+      <div class="pager">
+        <button class="btn ghost sm" id="prev">Previous</button>
+        <span id="pageInfo" class="muted"></span>
+        <button class="btn ghost sm" id="next">Next</button>
+      </div>
+    </section>
+
+    <section class="card glass" id="secActions">
+      <div class="card-head">
+        <div>
+          <h2>4. Report actions</h2>
+          <p class="muted">Download, e-mail and WhatsApp all use the exact same PDF as the preview. Excel exports the same filtered rows.</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary lg" id="btnGenerate">Generate report</button>
+        <button class="btn ghost lg" id="btnReset">Reset report</button>
+        <button class="btn solid lg" id="btnPdf">Download PDF</button>
+        <button class="btn solid lg" id="btnExcel">Download Excel</button>
+        <button class="btn solid lg" id="btnEmail">Send email</button>
+        <button class="btn wa lg" id="btnWa">Share on WhatsApp</button>
+      </div>
+
+      <div class="panel" id="panelEmail" hidden>
+        <h3>E-mail the report</h3>
+        <p class="muted">Sent from your own Gmail account: <b id="sendFrom"></b></p>
+        <div class="form">
+          <label>Client name<input id="emClient" readonly></label>
+          <label>Recipient e-mail<input id="emTo" type="text" autocomplete="off" placeholder="client@example.com"></label>
+          <div id="emChips" class="chips tight"></div>
+          <label>CC (optional)<input id="emCc" type="text" autocomplete="off"></label>
+          <label>Subject<input id="emSubject" type="text"></label>
+          <label>Message<textarea id="emBody" rows="8"></textarea></label>
+          <div class="muted" id="emFile"></div>
+          <div class="row"><button class="btn solid" id="btnSendMail">Send email</button></div>
+        </div>
+      </div>
+
+      <div class="panel" id="panelWa" hidden>
+        <h3>Share on WhatsApp</h3>
+        <p class="muted">WhatsApp links cannot attach files. The PDF downloads first; then WhatsApp opens and you attach it with the paperclip button.</p>
+        <div class="form">
+          <label>Client name<input id="waClient" readonly></label>
+          <div class="two">
+            <label>Country code<input id="waCc" value="91" inputmode="numeric"></label>
+            <label>WhatsApp number<input id="waNum" inputmode="numeric" placeholder="9876543210"></label>
+          </div>
+          <label>Message<textarea id="waMsg" rows="4"></textarea></label>
+          <div class="row">
+            <button class="btn wa" id="btnWaGo">Download PDF and open WhatsApp</button>
+            <button class="btn solid" id="btnWaCloud" hidden>Send automatically (WhatsApp Business API)</button>
+          </div>
+          <div id="waFallback" class="notice" hidden></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <!-- END CLIENT REPORT TAB -->
+
+  <!-- DISPATCHED LIST TAB: HISTORY ONLY -->
+  <section id="dispatchReport" class="dispatch-section" hidden>
+
+    <section class="card glass dispatch-history-card">
+
+      <div class="card-head">
+        <div>
+          <h2>Dispatched List History</h2>
+          <p class="muted">Previously created dispatched PDFs.</p>
+        </div>
+
+        <button type="button" class="btn ghost" id="refreshDispatchHistory">
+          Refresh History
+        </button>
+      </div>
+
+      <div class="dispatch-history-toolbar">
+
+        <button type="button" class="btn primary" id="createNewDispatch">
+          ＋ Create New Dispatched List
+        </button>
+
+        <span id="dispatchHistoryCount" class="dispatch-history-count">
+          Loading history...
+        </span>
+
+      </div>
+
+      <div class="dispatch-table-wrap">
+        <table id="dispatchHistoryTable">
+          <thead>
+            <tr>
+              <th>Client Name</th>
+              <th>Quantity</th>
+              <th>Created Date</th>
+              <th>Dispatched Link</th>
+            </tr>
+          </thead>
+
+          <tbody id="dispatchHistoryBody">
+            <tr>
+              <td colspan="4">Loading history...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+  </section>
+
+
+  <!-- DISPATCH CREATION MODAL -->
+  <div id="dispatchCreateModal" class="dispatch-create-modal" hidden>
+
+    <div class="dispatch-create-dialog">
+
+      <div class="dispatch-create-header">
+        <div>
+          <h2>Create New Dispatched List</h2>
+          <p class="muted">Select orders and prepare your dispatch list.</p>
+        </div>
+
+        <button type="button" class="btn ghost" id="closeDispatchCreate">
+          ✕ Close
+        </button>
+      </div>
+
+
+      <!-- FILTERS -->
+      <section class="card glass">
+
+        <div class="card-head">
+          <div>
+            <h2>Choose Dispatch Orders</h2>
+            <p class="muted">
+              Only orders with Current Status = In Packing are included.
+            </p>
+          </div>
+
+          <div class="row">
+            <span class="dispatch-count" id="dispatchCount">
+              0 matching orders
+            </span>
+            <span class="muted" id="dispatchDiagnostic" hidden></span>
+
+            <button class="btn ghost" id="dispatchRefresh">
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <div class="dispatch-filters">
+
+          <label class="dispatch-filter-label">
+            Client Name
+            <div class="multi-select" id="clientMulti">
+              <button type="button" class="multi-select-trigger" aria-expanded="false">
+                <span class="multi-select-summary">All Clients</span><span>▾</span>
+              </button>
+              <div class="multi-select-panel" hidden>
+                <input type="search" class="multi-select-search" placeholder="Search client...">
+                <div class="multi-select-options"></div>
+              </div>
+            </div>
+          </label>
+
+          <label class="dispatch-filter-label">
+            Name of the Person
+            <div class="multi-select" id="personMulti">
+              <button type="button" class="multi-select-trigger" aria-expanded="false">
+                <span class="multi-select-summary">All Persons</span><span>▾</span>
+              </button>
+              <div class="multi-select-panel" hidden>
+                <input type="search" class="multi-select-search" placeholder="Search person...">
+                <div class="multi-select-options"></div>
+              </div>
+            </div>
+          </label>
+
+          <label class="dispatch-filter-label">
+            Style Code
+            <div class="multi-select" id="styleMulti">
+              <button type="button" class="multi-select-trigger" aria-expanded="false">
+                <span class="multi-select-summary">All Styles</span><span>▾</span>
+              </button>
+              <div class="multi-select-panel" hidden>
+                <input type="search" class="multi-select-search" placeholder="Search style code...">
+                <div class="multi-select-options"></div>
+              </div>
+            </div>
+          </label>
+
+          <label class="dispatch-filter-label">
+            Category
+            <div class="multi-select" id="categoryMulti">
+              <button type="button" class="multi-select-trigger" aria-expanded="false">
+                <span class="multi-select-summary">All Categories</span><span>▾</span>
+              </button>
+              <div class="multi-select-panel" hidden>
+                <input type="search" class="multi-select-search" placeholder="Search category...">
+                <div class="multi-select-options"></div>
+              </div>
+            </div>
+          </label>
+
+        </div>
+
+        <div class="row dispatch-actions">
+          <button class="btn primary" id="createDispatch">
+            Create Dispatch Table
+          </button>
+
+          <button class="btn ghost" id="resetDispatch">
+            Reset Filters
+          </button>
+        </div>
+
+      </section>
+
+
+      <!-- DISPATCH OUTPUT -->
+      <section class="card glass" id="dispatchOutput" hidden>
+
+        <div class="dispatch-heading">
+          <div class="dispatch-title">
+            <h2>Dispatch Details</h2>
+          </div>
+
+          <div class="dispatch-date">
+            <span>Date:</span>
+            <strong id="dispatchDate"></strong>
+          </div>
+
+          <h3 id="dispatchClientName"></h3>
+        </div>
+
+        <div class="dispatch-table-wrap">
+          <table id="dispatchTable">
+            <thead>
+              <tr>
+                <th>S.No</th>
+                <th>PO Number</th>
+                <th>Name of the Person</th>
+                <th>Style Code</th>
+                <th>Category</th>
+                <th>QTY</th>
+                <th>Colour</th>
+                <th>Bill/Alter</th>
+              </tr>
+            </thead>
+            <tbody id="dispatchTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="dispatch-grand-total">
+          <span>Grand Total:</span>
+          <span>Total Quantity:</span>
+          <strong id="dispatchGrandTotal">0</strong>
+        </div>
+
+        <div class="row dispatch-actions">
+          <button class="btn primary" id="printDispatch">
+            Print Dispatched List
+          </button>
+        </div>
+
+      </section>
+
+    </div>
+  </div>
+
+
+  <!-- Duplicate dispatch creation modal removed. -->
+  <!-- END DISPATCHED LIST TAB -->
+
+  <!-- DASHBOARD TAB -->
+  <style>
+  .dash-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px; }
+  .dash-filters label { display:flex; flex-direction:column; gap:4px; font-size:13px; }
+  .dash-custom { display:contents; }
+  .dash-badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .dash-badge.delayed { background:#fde8e8; color:#9b1c1c; }
+  .dash-badge.pending { background:#fef3c7; color:#92400e; }
+  .dash-badge.completed { background:#dcfce7; color:#14532d; }
+  .dash-badge.dispatched { background:#dbeafe; color:#1e3a8a; }
+  #dashboardTab td.warn-num { color:#9b1c1c; font-weight:700; }
+  #dashboardTab tr.row-delayed td:first-child { box-shadow: inset 3px 0 0 #dc2626; }
+  .dash-note { margin:0 0 14px; }
+</style>
+
+<section id="dashboardTab" class="card glass" hidden>
+  <div class="card-head">
+    <div>
+      <h2>Uniform Flow Dashboard</h2>
+      <p class="muted" id="dashMeta">Loading metrics from Uniform Flow...</p>
+    </div>
+    <div class="row">
+      <button type="button" class="btn ghost sm" id="dashResetBtn">Reset</button>
+      <button type="button" class="btn primary sm" id="dashRefreshBtn">Refresh</button>
+    </div>
+  </div>
+
+  <div id="dashWarn" class="notice" hidden></div>
+
+  <div class="dash-filters">
+    <label>Client Name
+      <select id="dashClientFilter"><option value="">All Clients</option></select>
+    </label>
+    <label>Step
+      <select id="dashStepFilter"><option value="">All Steps</option></select>
+    </label>
+    <label>Style Code
+      <select id="dashStyleFilter"><option value="">All Styles</option></select>
+    </label>
+    <label>Planned date range
+      <select id="dashRange">
+        <option value="all">All dates</option>
+        <option value="lastWeek">Last week (Mon–Sun)</option>
+        <option value="thisWeek">This week</option>
+        <option value="last7">Last 7 days</option>
+        <option value="custom">Custom range…</option>
+      </select>
+    </label>
+    <label id="dashFromWrap" hidden>From
+      <input type="date" id="dashFrom">
+    </label>
+    <label id="dashToWrap" hidden>To
+      <input type="date" id="dashTo">
+    </label>
+  </div>
+
+  <p class="muted dash-note" id="dashRangeNote"></p>
+
+  <div class="stats" style="margin-bottom:18px;flex-wrap:wrap">
+    <div class="stat"><span>Unique Orders</span><b id="dashUniqueOrders">0</b></div>
+    <div class="stat"><span>Total Quantity</span><b id="dashTotalQty">0</b></div>
+    <div class="stat"><span>Completed Steps</span><b id="dashCompletedSteps">0</b></div>
+    <div class="stat"><span>Pending Steps</span><b id="dashPendingSteps">0</b></div>
+    <div class="stat"><span>Delayed Steps</span><b id="dashDelayedSteps">0</b></div>
+    <div class="stat"><span>Delayed Orders</span><b id="dashDelayedOrders">0</b></div>
+    <div class="stat"><span>Dispatched Orders</span><b id="dashDispatchedOrders">0</b></div>
+  </div>
+
+  <h3>Step-wise Analysis</h3>
+  <p class="muted dash-note">
+    Pending = no Actual date. Delayed = pending and Planned date is before today.
+    “Done last week” always shows <span id="dashLwLabel">last week</span>, whatever range is selected.
+  </p>
+  <div class="table-wrap" style="max-height:340px;margin-bottom:18px">
+    <table>
+      <thead>
+        <tr>
+          <th>Step</th>
+          <th class="num">Total</th>
+          <th class="num">Done</th>
+          <th class="num">Pending</th>
+          <th class="num">Delayed</th>
+          <th class="num">Avg delay (days)</th>
+          <th class="num">Max delay (days)</th>
+          <th class="num">Done last week</th>
+        </tr>
+      </thead>
+      <tbody id="dashStepBody">
+        <tr><td colspan="8" class="empty">Loading step summary...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Order Breakdown <span class="muted" id="dashOrdersCount"></span></h3>
+  <div class="table-wrap" style="max-height:440px">
+    <table>
+      <thead>
+        <tr>
+          <th>Status</th>
+          <th>Unique Order</th>
+          <th>Order No</th>
+          <th>Client Name</th>
+          <th>Style Code</th>
+          <th>Color</th>
+          <th class="num">Quantity</th>
+          <th>Delivery Date</th>
+          <th>Pending Step</th>
+          <th>Planned</th>
+          <th class="num">Delayed Steps</th>
+          <th class="num">Max Delay (days)</th>
+          <th>Last Completed Step</th>
+        </tr>
+      </thead>
+      <tbody id="dashOrdersBody">
+        <tr><td colspan="13" class="empty">Loading orders...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+  <!-- ORDER TO BE ISSUED / PENDING TAB -->
+  <section id="pendingTab" class="card glass" hidden>
+    <div class="card-head">
+      <div>
+        <h2>Order to be Issued / Pending</h2>
+        <p class="muted" id="pendMeta">Loading orders...</p>
+      </div>
+      <div class="row">
+        <button type="button" class="btn ghost sm" id="pendResetBtn">Reset</button>
+        <button type="button" class="btn primary sm" id="pendRefreshBtn">Refresh</button>
+      </div>
+    </div>
+    <div id="pendWarn" class="notice" hidden></div>
+    <div class="dash-filters">
+      <label>Search<input type="search" id="pendSearch" placeholder="Order, client, style, person..."></label>
+      <label>Client Name<select id="pendClient"><option value="">All Clients</option></select></label>
+      <label>Category<select id="pendCategory"><option value="">All Categories</option></select></label>
+      <label>Status Required<select id="pendStatus"><option value="">All</option></select></label>
+      <label>Delivery from<input type="date" id="pendFrom"></label>
+      <label>Delivery to<input type="date" id="pendTo"></label>
+      <label>Rows per page<select id="pendPageSize"><option>25</option><option selected>50</option><option>100</option><option>200</option></select></label>
+    </div>
+    <div class="stats" style="margin-bottom:18px;flex-wrap:wrap">
+      <div class="stat"><span>Unique Orders</span><b id="pendOrders">0</b></div>
+      <div class="stat"><span>Rows</span><b id="pendRows">0</b></div>
+      <div class="stat"><span>Total Quantity</span><b id="pendQty">0</b></div>
+      <div class="stat"><span>Remaining Quantity</span><b id="pendRem">0</b></div>
+    </div>
+    <div class="table-wrap" style="max-height:560px">
+      <table id="pendTable"><thead></thead><tbody><tr><td class="empty">Loading orders...</td></tr></tbody></table>
+    </div>
+    <div class="pager">
+      <button type="button" class="btn ghost sm" id="pendPrev">Previous</button>
+      <span id="pendPageInfo" class="muted"></span>
+      <button type="button" class="btn ghost sm" id="pendNext">Next</button>
+    </div>
+  </section>
+
+  <section id="allOrdersTab" class="card glass" hidden></section>
+  <section id="fmsDbTab" class="card glass" hidden></section>
+  <section id="imsTab" class="card glass" hidden></section>
+</main>
+</div>
+</div>
+
+<div id="dispatchConfirm" class="dispatch-confirm" hidden role="dialog" aria-modal="true" aria-labelledby="dispatchConfirmTitle">
+  <div class="dispatch-confirm-box"><h3 id="dispatchConfirmTitle">Update FMS directly?</h3>
+    <p>Do you want to deduct these dispatched quantities from the FMS remaining quantities? The PDF will be saved and printed in either case.</p>
+    <div class="row end"><button type="button" class="btn ghost" id="dispatchNoUpdate">No, print only</button><button type="button" class="btn primary" id="dispatchYesUpdate">Yes, update FMS</button></div>
+  </div></div>
+<div id="dispatchPdfPreview" class="dispatch-preview" hidden><div class="dispatch-preview-box">
+  <div class="dispatch-preview-head"><strong>Dispatched List Preview</strong><button type="button" class="btn ghost" id="closeDispatchPreview">Close</button></div>
+  <iframe id="dispatchPdfFrame" title="Dispatched PDF preview"></iframe></div></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="loader" hidden><div class="spin"></div><p id="loaderMsg">Working…</p></div>
+<div id="modal" hidden>
+  <div class="modal-box glass">
+    <h3 id="mTitle"></h3>
+    <div id="mBody"></div>
+    <div class="row end">
+      <button class="btn ghost" id="mNo">Cancel</button>
+      <button class="btn solid" id="mYes">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="js/boot.js"></script>
+
+<!-- Tab switching: panels are discovered from the menu buttons, so new tabs need no change here. -->
+<script>
+(function () {
+  'use strict';
+  var side = document.getElementById('sidenav');
+  function switchMainTab(tabId) {
+    var tabs = document.querySelectorAll('.main-tabs [data-tab]');
+    tabs.forEach(function (button) {
+      var id = button.getAttribute('data-tab'), active = id === tabId, el = document.getElementById(id);
+      if (el) el.hidden = !active;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    side.classList.remove('open');
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.main-tabs [data-tab]').forEach(function (button) {
+    button.addEventListener('click', function () { switchMainTab(button.getAttribute('data-tab')); });
+  });
+  document.getElementById('navToggle').addEventListener('click', function () { side.classList.toggle('open'); });
+  switchMainTab('clientReport');
+})();
+</script>
+</body>
+</html>

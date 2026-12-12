@@ -75,3 +75,9 @@ Set any to `false` and the buttons disappear. Nothing else depends on them.
   3. In the Uniform IMS tab click **Import lists** and follow the on-screen steps to bring over the old dropdown lists.
 - Client Report: **Select all** in every checkbox filter, and **Download Excel** next to Download PDF.
 - Dashboard and Order-to-be-Issued filters are searchable; the Pending tab filters include **(Blank)**.
+
+## v5 additions
+- Menu / header controls are icon-only: a cross in the menu closes it, a menu icon in the top bar reopens it, a chevron hides / shows the header.
+- **Update FMS** shows only the rows whose *Final Doer Email* matches the signed-in e-mail (`supabase/migrations/003_my_tasks.sql`, enforced in the database). Nobody matching: "No task assigned to You."
+- **Fabric Issue / Purchase** tab (sheet `Fabric issue /Purchase`): 13 columns, only rows where *Fabric Available Date* is empty; the *Update Status* link is a Google Form link.
+- Optional instant **Sync now** on Refresh: set Script property `SYNC_WEBHOOK_KEY`, deploy `sheet-sync` as a web app (execute as you, access Anyone), then put the URL and key in `web/config.js` (`SYNC_URL`, `SYNC_KEY`).

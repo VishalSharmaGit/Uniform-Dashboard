@@ -81,3 +81,9 @@ Set any to `false` and the buttons disappear. Nothing else depends on them.
 - **Update FMS** shows only the rows whose *Final Doer Email* matches the signed-in e-mail (`supabase/migrations/003_my_tasks.sql`, enforced in the database). Nobody matching: "No task assigned to You."
 - **Fabric Issue / Purchase** tab (sheet `Fabric issue /Purchase`): 13 columns, only rows where *Fabric Available Date* is empty; the *Update Status* link is a Google Form link.
 - Optional instant **Sync now** on Refresh: set Script property `SYNC_WEBHOOK_KEY`, deploy `sheet-sync` as a web app (execute as you, access Anyone), then put the URL and key in `web/config.js` (`SYNC_URL`, `SYNC_KEY`).
+
+## v7: Fabric update inside the app (replaces the v6 Google Form flow)
+- The Fabric tab has an **Update** button per order: Fabric / Item Available, Fabric Purchase or Item Purchase (days > 0 required for the two purchase options).
+- Saved by the database function `fabric_update()` (`supabase/migrations/004_fabric_actions.sql`): First Action Date is set once, Current Status / Expected Total Days are overwritten each time, Fabric Available Date is set the first time "Available" is submitted. Every submission is kept in `fabric_log`.
+- The table shows the change instantly (and for everyone, via realtime); `sheet-sync/Sync.gs` pastes plain values into columns O:R of the sheet (no formulas).
+- One-time clean-up in `sheet-sync/FabricSetup.gs`: `migrateFabricResponses()`, `removeFabricFormulas()` (only if you ran the old setup), then `removeFabricForm()`.

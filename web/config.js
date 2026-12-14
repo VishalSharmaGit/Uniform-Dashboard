@@ -14,8 +14,8 @@ window.UF_CONFIG = {
   },
   GOOGLE_DRIVE_IMAGES: true,   // also request drive.readonly so private Drive images can be put in the PDF
   // Optional "sync now" for Refresh buttons: deploy sheet-sync as a web app and paste its URL and the SYNC_WEBHOOK_KEY you chose.
-  SYNC_URL: '',
-  SYNC_KEY: '',
+  SYNC_URL: 'https://script.google.com/macros/s/AKfycbwHcAwIjfPtb5VCfwUWKc9sY8_67BEPOKNfTZzik5YTTAi4UNQ2cLWluQ7v8frQRn7POg/exec',
+  SYNC_KEY: 'uf-9f3k2Lq8xT7vB1mZ',
   POLL_SECONDS: 30,            // fallback check for new synced data (realtime is the main path)
 
   report: {

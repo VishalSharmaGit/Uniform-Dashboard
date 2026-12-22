@@ -232,3 +232,12 @@ body.nav-collapsed .sidenav{display:flex;width:0;min-width:0;padding:0;border:0;
 .ms-foot{display:flex;justify-content:flex-end;margin-top:6px}
 .dash-filters label.chk{flex-direction:row;align-items:center;gap:8px;align-self:end;padding-bottom:10px}
 .dash-filters label.chk input{width:auto}
+
+
+/* multi-select rows: checkbox beside the text, not above it */
+.dash-filters .ms-all,
+.dash-filters .ms-item{flex-direction:row;align-items:center;gap:8px;font-size:14px;text-align:left}
+.dash-filters .ms-all{justify-content:flex-start}
+.ms-item span{flex:1;min-width:0;overflow-wrap:anywhere}
+.ms-item input[type="checkbox"],
+.ms-all input[type="checkbox"]{margin:0;width:16px;height:16px;flex:none}

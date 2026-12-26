@@ -311,8 +311,8 @@
         orders: Object.keys(allOrders).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); })
       },
       stepSummary: stepSummary,
-      orders: orders.slice(0, MAX_ORDERS),
-      ordersShown: Math.min(orders.length, MAX_ORDERS)
+      orders: orders.slice(0, filters.exportAll ? orders.length : MAX_ORDERS),      // the screen shows 250; the Excel export gets every order
+      ordersShown: filters.exportAll ? orders.length : Math.min(orders.length, MAX_ORDERS)
     });
   }
 

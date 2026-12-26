@@ -20,7 +20,7 @@ window.UF_CONFIG = {
 
   report: {
     TIMEZONE: 'Asia/Kolkata',
-    DEFAULT_COLUMNS: ['Order Enter Date', 'Order No', 'PO Number', 'Client Name', 'Style Code', 'Name of the Person', 'Qty', 'Color', 'Current Status'],
+    DEFAULT_COLUMNS: ['Order Enter Date', 'Order No', 'PO Number', 'Client Name', 'Style Code', 'Name of the Person', 'Qty', 'Color', 'Current Status', 'Total Price'],
     CLIENT_COLUMN: /client\s*name|party/i,
     EMAIL_COLUMN: /e-?mail/i,
     PERIOD_COLUMN: /order.*date/i,

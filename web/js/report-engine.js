@@ -225,8 +225,10 @@ var ReportService = (function () {
     // party, e-mails, period (always computed from ALL matching rows)
     var cc = findCol_(meta, CONFIG.CLIENT_COLUMN), ec = findCol_(meta, CONFIG.EMAIL_COLUMN), pc = findCol_(meta, CONFIG.PERIOD_COLUMN);
     var parties = {}, pn = 0, firstName = '', emails = {}, en = 0, mn = '', mx = '';
+    var tpc = findCol_(meta, /^total\s*price/i), priceSum = 0;       // total price of all matching orders
     for (var m = 0; m < match.length; m++) {
       var row2 = match[m];
+      if (tpc && typeof row2[tpc.id] === 'number') priceSum += row2[tpc.id];
       if (cc && pn < 2) { var nm = row2[cc.id]; if (nm && !parties[nm.toLowerCase()]) { parties[nm.toLowerCase()] = 1; if (!pn) firstName = nm; pn++; } }
       if (ec && en < 30) { var em = String(row2[ec.id]).toLowerCase(); if (em && !emails[em]) { emails[em] = 1; en++; } }
       if (pc && pc.type === 'date') { var dv = row2[pc.id]; if (dv) { if (!mn || dv < mn) mn = dv; if (!mx || dv > mx) mx = dv; } }
@@ -248,7 +250,9 @@ var ReportService = (function () {
       meta: {
         partyMode: mode, partyName: mode === 'single' ? firstName : '',
         heading: mode === 'single' ? firstName.toUpperCase() : mode === 'multiple' ? 'MULTIPLE CLIENTS' : 'CLIENT ORDER REPORT',
-        emails: Object.keys(emails), filters: labels, statusLabel: stc ? stc.name : '', statusCounts: statusCounts,
+        totalPrice: tpc ? Math.round(priceSum * 100) / 100 : null,
+        emails: Object.keys(emails), filters: labels,
+        statusLabel: stc ? stc.name : '', statusCounts: statusCounts,
         period: from || to ? (from ? isoDisp_(from) : '') + (from && to && from !== to ? ' to ' + isoDisp_(to) : '') : '',
         generatedOn: Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'dd-MMM-yyyy')
       }

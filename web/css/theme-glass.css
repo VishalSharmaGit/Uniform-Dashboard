@@ -241,3 +241,7 @@ body.nav-collapsed .sidenav{display:flex;width:0;min-width:0;padding:0;border:0;
 .ms-item span{flex:1;min-width:0;overflow-wrap:anywhere}
 .ms-item input[type="checkbox"],
 .ms-all input[type="checkbox"]{margin:0;width:16px;height:16px;flex:none}
+
+
+.total-price{margin:6px 0 0;font-size:16px;color:var(--ink)}
+.total-price b{color:#b3402f;font-size:18px}

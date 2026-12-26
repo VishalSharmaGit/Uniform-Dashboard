@@ -198,6 +198,11 @@ function renderPreview() {
   var d = S.last, cols = d.columns;
   $('statMatch').textContent = d.total; $('statTotal').textContent = d.totalRows;
   $('previewSub').textContent = d.total + ' matching order' + (d.total === 1 ? '' : 's') + ' · ' + cols.length + ' column' + (cols.length === 1 ? '' : 's') + ' · ' + d.meta.heading;
+
+  var tp = $('previewTotal');
+  if (d.meta.totalPrice === null || d.meta.totalPrice === undefined) tp.hidden = true;
+  else { tp.hidden = false; tp.innerHTML = 'Total price of the selected orders: <b>\u20B9 ' + Number(d.meta.totalPrice).toLocaleString('en-IN', { maximumFractionDigits: 2 }) + '</b>'; }
+          
   var chips = (d.meta.filters.length ? d.meta.filters : ['No filters applied']).map(function (f) { return '<span class="chip">' + esc(f) + '</span>'; });
   if (d.meta.period) chips.unshift('<span class="chip">Period: ' + esc(d.meta.period) + '</span>');
   if (d.meta.statusCounts && d.meta.statusCounts.length) {

@@ -106,6 +106,52 @@
       : '<tr><td colspan="13" class="empty">No matching orders found.</td></tr>';
   }
 
+
+  /* Export to Excel: every order that matches the current filters (not only the 250 shown), plus the step table and the filters used */
+  function exportExcel() {
+    var X = window.XLSX, btn = dEl('dashExcelBtn');
+    if (!X) { dEl('dashMeta').textContent = 'The Excel library could not be loaded. Check your internet connection and reload the page.'; return; }
+    var vals = {
+      client: MS.client.getValues(), step: MS.step.getValues(), style: MS.style.getValues(), uniqueOrder: MS.order.getValues(),
+      range: dEl('dashRange').value, from: dEl('dashFrom').value, to: dEl('dashTo').value, exportAll: true
+    };
+    if (vals.range === 'custom' && !vals.from && !vals.to) { dEl('dashMeta').textContent = 'Pick a From and/or To date for the custom range.'; return; }
+    btn.disabled = true; btn.textContent = 'Preparing Excel...';
+    function done() { btn.disabled = false; btn.textContent = 'Export to Excel'; }
+    google.script.run
+      .withSuccessHandler(function (res) {
+        done();
+        if (!res || !res.ok) { dEl('dashMeta').textContent = (res && res.error) || 'Export failed.'; return; }
+        var d = res.data, list = function (a) { return a && a.length ? a.join(', ') : 'All'; };
+        var orders = [['Status', 'Unique Order', 'Order No', 'Client Name', 'Style Code', 'Color', 'Quantity', 'Delivery Date', 'Pending Step', 'Planned', 'Delayed Steps', 'Max Delay (days)', 'Last Completed Step']]
+          .concat((d.orders || []).map(function (o) {
+            return [o.status, o.uniqueOrder, o.orderNo, o.client, o.style, o.color, Number(o.qty) || 0, o.deliveryDate, o.pendingStep, o.pendingPlanned, o.delayedCount || 0, o.maxDelayDays || 0, o.latestStep];
+          }));
+        var steps = [['Step', 'Total', 'Done', 'Pending', 'Delayed', 'Avg delay (days)', 'Max delay (days)', 'Done last week']]
+          .concat((d.stepSummary || []).map(function (s) { return [s.step, s.rowCount, s.doneCount, s.pendingCount, s.delayedCount, s.delayedCount ? Number(s.avgDelayDays) : '', s.delayedCount ? s.maxDelayDays : '', s.doneLastWeek]; }));
+        var r = d.range || {};
+        var info = [['Uniform Flow Dashboard'], ['Generated', d.generatedOn || ''], ['Today', d.today || ''], [],
+          ['Client Name', list(vals.client)], ['Step', list(vals.step)], ['Style Code', list(vals.style)], ['Unique Order', list(vals.uniqueOrder)],
+          ['Planned date range', (r.label || 'All dates') + (r.from || r.to ? ' (' + (r.from || '...') + ' to ' + (r.to || '...') + ')' : '')], [],
+          ['Unique Orders', d.uniqueOrders], ['Total Quantity', d.totalQuantity], ['Completed Steps', d.completedSteps], ['Pending Steps', d.pendingSteps],
+          ['Delayed Steps', d.delayedSteps], ['Delayed Orders', d.delayedOrders], ['Dispatched Orders', d.dispatchedOrders]];
+        var wb = X.utils.book_new();
+        function add(name, aoa, widths) {
+          var ws = X.utils.aoa_to_sheet(aoa); ws['!cols'] = widths.map(function (w) { return { wch: w }; });
+          if (aoa.length > 1 && aoa[0].length > 2) ws['!autofilter'] = { ref: X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: aoa.length - 1, c: aoa[0].length - 1 } }) };
+          X.utils.book_append_sheet(wb, ws, name);
+        }
+        add('Order Breakdown', orders, [11, 14, 16, 34, 40, 20, 10, 14, 26, 12, 13, 15, 26]);
+        add('Step-wise Analysis', steps, [30, 9, 9, 9, 9, 16, 16, 15]);
+        add('Filters used', info, [24, 70]);
+        var name = 'Uniform_Flow_Dashboard_' + String(d.today || '').replace(/\//g, '-') + '.xlsx';
+        X.writeFile(wb, name);
+        dEl('dashMeta').textContent = 'Downloaded ' + name + ' (' + (d.orders || []).length + ' orders)';
+      })
+      .withFailureHandler(function (err) { done(); dEl('dashMeta').textContent = (err && err.message) || 'Export failed.'; })
+      .apiDashboardData(vals);
+  }
+  
   function loadDashboard() {
     var vals = {
       client: MS.client.getValues(),
@@ -163,6 +209,7 @@
     });
 
     dEl('dashRefreshBtn').addEventListener('click', loadDashboard);
+    dEl('dashExcelBtn').addEventListener('click', exportExcel);
     dEl('dashResetBtn').addEventListener('click', resetAll);
   }
 

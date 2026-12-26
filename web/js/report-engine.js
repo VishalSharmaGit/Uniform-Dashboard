@@ -171,6 +171,11 @@ var ReportService = (function () {
     CONFIG.DEFAULT_COLUMNS.forEach(function (n) { wanted[n.toLowerCase()] = 1; });
     var def = d.meta.columns.filter(function (c) { return wanted[c.name.toLowerCase()]; }).map(function (c) { return c.id; });
     if (!def.length) def = d.meta.columns.map(function (c) { return c.id; });
+
+    var nameOf = {}; d.meta.columns.forEach(function (c) { nameOf[c.id] = c.name; });
+    var po = def.filter(function (id) { return /^po\s*(no|number)/i.test(nameOf[id]); })[0];      // PO Number is the 2nd column by default
+    if (po !== undefined && def.length > 1) { def = def.filter(function (id) { return id !== po; }); def.splice(1, 0, po); }
+    
     return {
       columns: d.meta.columns, filterColumns: filterIds_(d.meta), defaultColumns: def, totalRows: d.rows.length, warnings: d.layout.warnings,
       user: UF.user, today: todayDisp_(),

@@ -173,6 +173,7 @@
       var style = ix.style >= 0 ? clean_(disp[r][ix.style]) : '';
       var step = ix.step >= 0 ? clean_(disp[r][ix.step]) : '';
       if (!uo && !client && !style && !step) continue;
+      if (/^order\s*issue/i.test(step)) continue;       // this step is no longer used
 
       var color = ix.color >= 0 ? clean_(disp[r][ix.color]) : '';
       var plannedYmd = ix.planned >= 0 ? parseDate_(raw[r][ix.planned], disp[r][ix.planned]) : '';
